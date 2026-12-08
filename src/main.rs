@@ -107,6 +107,8 @@ const STAGES: &[(&str, Kernel)] = &[
     ("neon", neon::neon),
     #[cfg(target_arch = "aarch64")]
     ("blocked", neon::blocked),
+    #[cfg(target_arch = "aarch64")]
+    ("packed", neon::packed),
 ];
 
 fn input(mut state: u32) -> Vec<Row> {

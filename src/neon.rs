@@ -60,3 +60,86 @@ pub(super) fn blocked(a: &[Row], b: &[Row], c: &mut [Row]) {
         }
     }
 }
+const PACK_MR: usize = 8;
+const PACK_NR: usize = 8;
+
+// A micro-panel stores eight rows per k. B stores eight columns per k.
+// Advancing k consumes two contiguous vectors from each input.
+#[inline(always)]
+fn packed_tile(left: &[f32], right: &[f32], out: &mut [Row], col: usize) {
+    debug_assert_eq!(left.len(), right.len());
+    debug_assert!(out.len() >= PACK_MR && col + PACK_NR <= N);
+    unsafe {
+        let mut lo = [vdupq_n_f32(0.); PACK_MR];
+        let mut hi = lo;
+        for (a, b) in left
+            .as_chunks::<PACK_MR>()
+            .0
+            .iter()
+            .zip(right.as_chunks::<PACK_NR>().0)
+        {
+            // Each panel entry has room for both four-lane loads.
+            let b0 = vld1q_f32(b.as_ptr());
+            let b1 = vld1q_f32(b.as_ptr().add(4));
+            for group in 0..2 {
+                let x = vld1q_f32(a.as_ptr().add(4 * group));
+                macro_rules! accumulate {
+                    ($lane:literal) => {{
+                        let r = 4 * group + $lane;
+                        lo[r] = vfmaq_laneq_f32::<$lane>(lo[r], b0, x);
+                        hi[r] = vfmaq_laneq_f32::<$lane>(hi[r], b1, x);
+                    }};
+                }
+                accumulate!(0);
+                accumulate!(1);
+                accumulate!(2);
+                accumulate!(3);
+            }
+        }
+        for r in 0..PACK_MR {
+            let dst = out[r].as_mut_ptr().add(col);
+            vst1q_f32(dst, vaddq_f32(vld1q_f32(dst), lo[r]));
+            vst1q_f32(dst.add(4), vaddq_f32(vld1q_f32(dst.add(4)), hi[r]));
+        }
+    }
+}
+
+pub(super) fn packed(a: &[Row], b: &[Row], c: &mut [Row]) {
+    let mut pa = vec![0.; MC * KC];
+    let mut pb = vec![0.; NC * KC];
+    for (p, right) in b.chunks(KC).enumerate() {
+        let depth = right.len();
+        for j in (0..N).step_by(NC) {
+            let cols = NC.min(N - j);
+            for (v, dst) in pb[..cols * depth]
+                .chunks_exact_mut(PACK_NR * depth)
+                .enumerate()
+            {
+                let col = j + v * PACK_NR;
+                for (entry, row) in dst.chunks_exact_mut(PACK_NR).zip(right) {
+                    entry.copy_from_slice(&row[col..col + PACK_NR]);
+                }
+            }
+            for (rows, output) in a.chunks(MC).zip(c.chunks_mut(MC)) {
+                for (src, dst) in rows
+                    .chunks_exact(PACK_MR)
+                    .zip(pa.chunks_exact_mut(PACK_MR * depth))
+                {
+                    for (k, entry) in dst.chunks_exact_mut(PACK_MR).enumerate() {
+                        for r in 0..PACK_MR {
+                            entry[r] = src[r][p * KC + k];
+                        }
+                    }
+                }
+                for (v, bp) in pb[..cols * depth].chunks_exact(PACK_NR * depth).enumerate() {
+                    for (out, ap) in output
+                        .chunks_exact_mut(PACK_MR)
+                        .zip(pa.chunks_exact(PACK_MR * depth))
+                    {
+                        packed_tile(ap, bp, out, j + v * PACK_NR);
+                    }
+                }
+            }
+        }
+    }
+}
