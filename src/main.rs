@@ -1,0 +1,100 @@
+use std::{env, hint::black_box, process::ExitCode, time::Instant};
+
+const N: usize = 1024;
+type Row = [f32; N];
+type Kernel = fn(&[Row], &[Row], &mut [Row]);
+
+// Each column traversal of B steps across N floats in memory.
+fn naive(a: &[Row], b: &[Row], c: &mut [Row]) {
+    for (left, output) in a.iter().zip(c) {
+        for (col, value) in output.iter_mut().enumerate() {
+            for (k, right) in b.iter().enumerate() {
+                *value += left[k] * right[col];
+            }
+        }
+    }
+}
+
+const STAGES: &[(&str, Kernel)] = &[("naive", naive)];
+
+fn input(mut state: u32) -> Vec<Row> {
+    (0..N)
+        .map(|_| {
+            std::array::from_fn(|_| {
+                state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+                ((state >> 28) as i32 - 8) as f32 / 8.0
+            })
+        })
+        .collect()
+}
+
+// All inputs are multiples of 1/8 and small enough for exact f32 sums.
+// Transpose B once so the independent reference uses contiguous dot products.
+fn reference(a: &[Row], b: &[Row]) -> Vec<Row> {
+    let columns: Vec<Row> = (0..N).map(|j| std::array::from_fn(|k| b[k][j])).collect();
+    a.iter()
+        .map(|row| std::array::from_fn(|j| row.iter().zip(&columns[j]).map(|(x, y)| x * y).sum()))
+        .collect()
+}
+
+fn run() -> Result<(), String> {
+    let mut args = env::args().skip(1);
+    let stage = args.next().unwrap_or_else(|| "all".into());
+    let names = STAGES.iter().map(|s| s.0).collect::<Vec<_>>().join("|");
+    let usage = format!("Usage: matmul_on_cpu [all|{names}] [positive sample count]");
+    if stage == "--help" || stage == "-h" {
+        println!("{usage}");
+        return Ok(());
+    }
+    let samples: usize = args
+        .next()
+        .unwrap_or_else(|| "3".into())
+        .parse()
+        .map_err(|_| usage.clone())?;
+    if samples == 0
+        || args.next().is_some()
+        || (stage != "all" && !STAGES.iter().any(|s| s.0 == stage))
+    {
+        return Err(usage);
+    }
+    let (a, b) = (input(7), input(19));
+    let expected = reference(&a, &b);
+    let mut c = vec![[0.; N]; N];
+    println!("{N} x {N} f32, median of {samples} timed samples after one warm-up");
+    for &(name, kernel) in STAGES {
+        if stage != "all" && name != stage {
+            continue;
+        }
+        let mut times = Vec::new();
+        for sample in 0..=samples {
+            c.fill([0.; N]);
+            let start = Instant::now();
+            kernel(black_box(&a), black_box(&b), black_box(&mut c));
+            let elapsed = start.elapsed().as_secs_f64();
+            if c != expected {
+                return Err(format!("Incorrect result from {name}"));
+            }
+            if sample > 0 {
+                times.push(elapsed);
+            }
+        }
+        times.sort_unstable_by(f64::total_cmp);
+        let median = (times[(samples - 1) / 2] + times[samples / 2]) / 2.;
+        println!(
+            "{name:12} {:9.3} ms {:9.2} GFLOP/s",
+            median * 1000.,
+            2. * (N as f64).powi(3) / median / 1e9
+        );
+    }
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(message) => {
+            eprintln!("{message}");
+            ExitCode::FAILURE
+        }
+    }
+}
