@@ -28,7 +28,27 @@ fn register(a: &[Row], b: &[Row], c: &mut [Row]) {
     }
 }
 
-const STAGES: &[(&str, Kernel)] = &[("naive", naive), ("register", register)];
+// Both slices are contiguous, so LLVM can update several columns per instruction.
+#[inline]
+fn update(output: &mut [f32], scalar: f32, right: &[f32]) {
+    for (value, &x) in output.iter_mut().zip(right) {
+        *value = scalar.mul_add(x, *value);
+    }
+}
+
+fn reordered(a: &[Row], b: &[Row], c: &mut [Row]) {
+    for (left, output) in a.iter().zip(c) {
+        for (&scalar, right) in left.iter().zip(b) {
+            update(output, scalar, right);
+        }
+    }
+}
+
+const STAGES: &[(&str, Kernel)] = &[
+    ("naive", naive),
+    ("register", register),
+    ("reordered", reordered),
+];
 
 fn input(mut state: u32) -> Vec<Row> {
     (0..N)
