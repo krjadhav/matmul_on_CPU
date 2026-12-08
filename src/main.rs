@@ -15,7 +15,20 @@ fn naive(a: &[Row], b: &[Row], c: &mut [Row]) {
     }
 }
 
-const STAGES: &[(&str, Kernel)] = &[("naive", naive)];
+// Finish a dot product before writing the output element.
+fn register(a: &[Row], b: &[Row], c: &mut [Row]) {
+    for (left, output) in a.iter().zip(c) {
+        for (col, value) in output.iter_mut().enumerate() {
+            let mut sum = 0.;
+            for (k, right) in b.iter().enumerate() {
+                sum += left[k] * right[col];
+            }
+            *value = sum;
+        }
+    }
+}
+
+const STAGES: &[(&str, Kernel)] = &[("naive", naive), ("register", register)];
 
 fn input(mut state: u32) -> Vec<Row> {
     (0..N)
