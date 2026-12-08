@@ -143,3 +143,14 @@ pub(super) fn packed(a: &[Row], b: &[Row], c: &mut [Row]) {
         }
     }
 }
+
+pub(super) fn packed_parallel(a: &[Row], b: &[Row], c: &mut [Row]) {
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get());
+    // Round to whole micro-tiles so each worker owns complete output rows.
+    let rows = a.len().div_ceil(PACK_MR).div_ceil(workers) * PACK_MR;
+    std::thread::scope(|scope| {
+        for (left, output) in a.chunks(rows).zip(c.chunks_mut(rows)) {
+            scope.spawn(move || packed(left, b, output));
+        }
+    });
+}
