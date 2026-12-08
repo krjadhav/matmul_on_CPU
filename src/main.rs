@@ -58,11 +58,49 @@ fn tiled(a: &[Row], b: &[Row], c: &mut [Row]) {
     }
 }
 
+const TILE: usize = 256;
+
+fn parallel(a: &[Row], b: &[Row], c: &mut [Row]) {
+    let across = N / TILE;
+    // Split each row into disjoint column slices before handing tiles to workers.
+    let mut tiles: Vec<Vec<&mut [f32; TILE]>> = (0..across * across)
+        .map(|_| Vec::with_capacity(TILE))
+        .collect();
+    for (row, output) in c.iter_mut().enumerate() {
+        let (parts, _) = output.as_chunks_mut::<TILE>();
+        for (column_tile, part) in parts.iter_mut().enumerate() {
+            tiles[(row / TILE) * across + column_tile].push(part);
+        }
+    }
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get().min(8));
+    let batch = tiles.len().div_ceil(workers);
+    std::thread::scope(|scope| {
+        for (group, jobs) in tiles.chunks_mut(batch).enumerate() {
+            scope.spawn(move || {
+                for (offset, tile) in jobs.iter_mut().enumerate() {
+                    let index = group * batch + offset;
+                    let row = index / across * TILE;
+                    let col = index % across * TILE;
+                    for (panel, right_rows) in b.chunks(DEPTH).enumerate() {
+                        for (left, output) in a[row..].iter().zip(&mut *tile) {
+                            for (&scalar, right) in left[panel * DEPTH..].iter().zip(right_rows) {
+                                update(&mut output[..], scalar, &right[col..col + TILE]);
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    });
+}
+const _: () = assert!(N.is_multiple_of(TILE));
+
 const STAGES: &[(&str, Kernel)] = &[
     ("naive", naive),
     ("register", register),
     ("reordered", reordered),
     ("tiled", tiled),
+    ("parallel", parallel),
 ];
 
 fn input(mut state: u32) -> Vec<Row> {
