@@ -43,3 +43,20 @@ pub(super) fn neon(a: &[Row], b: &[Row], c: &mut [Row]) {
         }
     }
 }
+const KC: usize = 256;
+const MC: usize = 64;
+const NC: usize = 256;
+
+pub(super) fn blocked(a: &[Row], b: &[Row], c: &mut [Row]) {
+    for (p, right) in b.as_chunks::<KC>().0.iter().enumerate() {
+        for col_base in (0..N).step_by(NC) {
+            for (rows, out) in a.chunks(MC).zip(c.chunks_mut(MC)) {
+                for (left, output) in rows.chunks_exact(MR).zip(out.chunks_exact_mut(MR)) {
+                    for col in (col_base..N.min(col_base + NC)).step_by(NR) {
+                        tile(left, right, output, col, p * KC);
+                    }
+                }
+            }
+        }
+    }
+}

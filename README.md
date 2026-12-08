@@ -8,11 +8,14 @@ Measured on an Apple M3 Max with 10 performance cores and 4 efficiency cores. Ra
 
 | Stage | 1024 × 1024 (GFLOP/s) |
 | --- | ---: |
-| naive | 2.28 |
-| register | 2.44 |
-| reordered | 29.83 |
-| tiled | 36.70 |
-| parallel | 222.67 |
-| neon | 100.65 |
+| naive | 2.36 |
+| register | 2.35 |
+| reordered | 29.94 |
+| tiled | 37.90 |
+| parallel | 255.83 |
+| neon | 100.91 |
+| blocked | 84.26 |
 
-Run `cargo run --release -- all 1` to reproduce the table with one timed sample per stage. Replace `all` with a stage name to time one kernel. The single-threaded AArch64 NEON kernel works on four adjacent 4 × 4 tiles, reusing each scalar from A across 16 columns.
+Run `cargo run --release -- all 3` to reproduce the table with three timed samples per stage. Replace `all` with a stage name to time one kernel. The single-threaded AArch64 NEON kernel works on four adjacent 4 × 4 tiles, reusing each scalar from A across 16 columns.
+
+The blocked stage reuses the NEON kernel across 256-deep K panels, 64-row A panels, and 256-column B panels. The 64 KiB A panel targets L1 data cache and the 256 KiB B panel targets L2. At 1024 the extra traversals cost more than they save.
