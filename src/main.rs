@@ -1,5 +1,7 @@
 use std::{env, hint::black_box, process::ExitCode, time::Instant};
 
+#[cfg(target_arch = "aarch64")]
+mod neon;
 const N: usize = 1024;
 type Row = [f32; N];
 type Kernel = fn(&[Row], &[Row], &mut [Row]);
@@ -101,6 +103,8 @@ const STAGES: &[(&str, Kernel)] = &[
     ("reordered", reordered),
     ("tiled", tiled),
     ("parallel", parallel),
+    #[cfg(target_arch = "aarch64")]
+    ("neon", neon::neon),
 ];
 
 fn input(mut state: u32) -> Vec<Row> {
