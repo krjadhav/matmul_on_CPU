@@ -44,10 +44,25 @@ fn reordered(a: &[Row], b: &[Row], c: &mut [Row]) {
     }
 }
 
+// Reuse a short panel of B across every output row before advancing.
+const DEPTH: usize = 16;
+
+fn tiled(a: &[Row], b: &[Row], c: &mut [Row]) {
+    for (panel, right_rows) in b.chunks(DEPTH).enumerate() {
+        let start = panel * DEPTH;
+        for (left, output) in a.iter().zip(&mut *c) {
+            for (&scalar, right) in left[start..].iter().zip(right_rows) {
+                update(output, scalar, right);
+            }
+        }
+    }
+}
+
 const STAGES: &[(&str, Kernel)] = &[
     ("naive", naive),
     ("register", register),
     ("reordered", reordered),
+    ("tiled", tiled),
 ];
 
 fn input(mut state: u32) -> Vec<Row> {
