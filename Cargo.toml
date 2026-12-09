@@ -1,6 +1,7 @@
 [package]
 name = "matmul_on_cpu"
 version = "0.11.0"
+description = "Benchmark CPU matrix multiplication in Rust, from scalar loops to packed parallel ARM NEON kernels and Apple Accelerate."
 edition = "2024"
 
 [features]
