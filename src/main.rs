@@ -1,5 +1,7 @@
 use std::{env, hint::black_box, io::Write, process::ExitCode, time::Instant};
 
+#[cfg(all(target_os = "macos", feature = "accelerate"))]
+mod accelerate;
 #[cfg(target_arch = "aarch64")]
 mod neon;
 type Row<const N: usize> = [f32; N];
@@ -110,6 +112,8 @@ fn stages<const N: usize>() -> &'static [(&'static str, Kernel<N>)] {
         ("packed", neon::packed),
         #[cfg(target_arch = "aarch64")]
         ("packed_parallel", neon::packed_parallel),
+        #[cfg(all(target_os = "macos", feature = "accelerate"))]
+        ("accelerate", accelerate::accelerate),
     ]
 }
 
