@@ -1,4 +1,4 @@
-use super::{N, Row};
+use super::Row;
 use std::arch::aarch64::*;
 
 const MR: usize = 4;
@@ -6,8 +6,12 @@ const VECTORS: usize = 4;
 const NR: usize = 4 * VECTORS;
 
 // Compute four adjacent 4 x 4 tiles together. A scalar from A feeds all four.
+#[expect(
+    clippy::needless_range_loop,
+    reason = "indices name register rows and vector columns throughout the micro-kernel"
+)]
 #[inline(always)]
-fn tile(a: &[Row], b: &[Row], c: &mut [Row], col: usize, start: usize) {
+fn tile<const N: usize>(a: &[Row<N>], b: &[Row<N>], c: &mut [Row<N>], col: usize, start: usize) {
     debug_assert!(a.len() >= MR && c.len() >= MR && col + NR <= N && start + b.len() <= N);
     // Panel loops provide four complete rows and NR consecutive columns.
     unsafe {
@@ -36,18 +40,19 @@ fn tile(a: &[Row], b: &[Row], c: &mut [Row], col: usize, start: usize) {
     }
 }
 
-pub(super) fn neon(a: &[Row], b: &[Row], c: &mut [Row]) {
+pub(super) fn neon<const N: usize>(a: &[Row<N>], b: &[Row<N>], c: &mut [Row<N>]) {
     for (left, output) in a.chunks_exact(MR).zip(c.chunks_exact_mut(MR)) {
         for col in (0..N).step_by(NR) {
             tile(left, b, output, col, 0);
         }
     }
 }
+
 const KC: usize = 256;
 const MC: usize = 64;
 const NC: usize = 256;
 
-pub(super) fn blocked(a: &[Row], b: &[Row], c: &mut [Row]) {
+pub(super) fn blocked<const N: usize>(a: &[Row<N>], b: &[Row<N>], c: &mut [Row<N>]) {
     for (p, right) in b.as_chunks::<KC>().0.iter().enumerate() {
         for col_base in (0..N).step_by(NC) {
             for (rows, out) in a.chunks(MC).zip(c.chunks_mut(MC)) {
@@ -60,13 +65,14 @@ pub(super) fn blocked(a: &[Row], b: &[Row], c: &mut [Row]) {
         }
     }
 }
+
 const PACK_MR: usize = 8;
 const PACK_NR: usize = 8;
 
 // A micro-panel stores eight rows per k. B stores eight columns per k.
 // Advancing k consumes two contiguous vectors from each input.
 #[inline(always)]
-fn packed_tile(left: &[f32], right: &[f32], out: &mut [Row], col: usize) {
+fn packed_tile<const N: usize>(left: &[f32], right: &[f32], out: &mut [Row<N>], col: usize) {
     debug_assert_eq!(left.len(), right.len());
     debug_assert!(out.len() >= PACK_MR && col + PACK_NR <= N);
     unsafe {
@@ -104,7 +110,7 @@ fn packed_tile(left: &[f32], right: &[f32], out: &mut [Row], col: usize) {
     }
 }
 
-pub(super) fn packed(a: &[Row], b: &[Row], c: &mut [Row]) {
+pub(super) fn packed<const N: usize>(a: &[Row<N>], b: &[Row<N>], c: &mut [Row<N>]) {
     let mut pa = vec![0.; MC * KC];
     let mut pb = vec![0.; NC * KC];
     for (p, right) in b.chunks(KC).enumerate() {
@@ -144,7 +150,7 @@ pub(super) fn packed(a: &[Row], b: &[Row], c: &mut [Row]) {
     }
 }
 
-pub(super) fn packed_parallel(a: &[Row], b: &[Row], c: &mut [Row]) {
+pub(super) fn packed_parallel<const N: usize>(a: &[Row<N>], b: &[Row<N>], c: &mut [Row<N>]) {
     let workers = std::thread::available_parallelism().map_or(1, |n| n.get());
     // Round to whole micro-tiles so each worker owns complete output rows.
     let rows = a.len().div_ceil(PACK_MR).div_ceil(workers) * PACK_MR;

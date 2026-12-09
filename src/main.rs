@@ -1,13 +1,12 @@
-use std::{env, hint::black_box, process::ExitCode, time::Instant};
+use std::{env, hint::black_box, io::Write, process::ExitCode, time::Instant};
 
 #[cfg(target_arch = "aarch64")]
 mod neon;
-const N: usize = 1024;
-type Row = [f32; N];
-type Kernel = fn(&[Row], &[Row], &mut [Row]);
+type Row<const N: usize> = [f32; N];
+type Kernel<const N: usize> = fn(&[Row<N>], &[Row<N>], &mut [Row<N>]);
 
 // Each column traversal of B steps across N floats in memory.
-fn naive(a: &[Row], b: &[Row], c: &mut [Row]) {
+fn naive<const N: usize>(a: &[Row<N>], b: &[Row<N>], c: &mut [Row<N>]) {
     for (left, output) in a.iter().zip(c) {
         for (col, value) in output.iter_mut().enumerate() {
             for (k, right) in b.iter().enumerate() {
@@ -18,7 +17,7 @@ fn naive(a: &[Row], b: &[Row], c: &mut [Row]) {
 }
 
 // Finish a dot product before writing the output element.
-fn register(a: &[Row], b: &[Row], c: &mut [Row]) {
+fn register<const N: usize>(a: &[Row<N>], b: &[Row<N>], c: &mut [Row<N>]) {
     for (left, output) in a.iter().zip(c) {
         for (col, value) in output.iter_mut().enumerate() {
             let mut sum = 0.;
@@ -38,7 +37,7 @@ fn update(output: &mut [f32], scalar: f32, right: &[f32]) {
     }
 }
 
-fn reordered(a: &[Row], b: &[Row], c: &mut [Row]) {
+fn reordered<const N: usize>(a: &[Row<N>], b: &[Row<N>], c: &mut [Row<N>]) {
     for (left, output) in a.iter().zip(c) {
         for (&scalar, right) in left.iter().zip(b) {
             update(output, scalar, right);
@@ -49,7 +48,7 @@ fn reordered(a: &[Row], b: &[Row], c: &mut [Row]) {
 // Reuse a short panel of B across every output row before advancing.
 const DEPTH: usize = 16;
 
-fn tiled(a: &[Row], b: &[Row], c: &mut [Row]) {
+fn tiled<const N: usize>(a: &[Row<N>], b: &[Row<N>], c: &mut [Row<N>]) {
     for (panel, right_rows) in b.chunks(DEPTH).enumerate() {
         let start = panel * DEPTH;
         for (left, output) in a.iter().zip(&mut *c) {
@@ -62,7 +61,7 @@ fn tiled(a: &[Row], b: &[Row], c: &mut [Row]) {
 
 const TILE: usize = 256;
 
-fn parallel(a: &[Row], b: &[Row], c: &mut [Row]) {
+fn parallel<const N: usize>(a: &[Row<N>], b: &[Row<N>], c: &mut [Row<N>]) {
     let across = N / TILE;
     // Split each row into disjoint column slices before handing tiles to workers.
     let mut tiles: Vec<Vec<&mut [f32; TILE]>> = (0..across * across)
@@ -95,25 +94,26 @@ fn parallel(a: &[Row], b: &[Row], c: &mut [Row]) {
         }
     });
 }
-const _: () = assert!(N.is_multiple_of(TILE));
 
-const STAGES: &[(&str, Kernel)] = &[
-    ("naive", naive),
-    ("register", register),
-    ("reordered", reordered),
-    ("tiled", tiled),
-    ("parallel", parallel),
-    #[cfg(target_arch = "aarch64")]
-    ("neon", neon::neon),
-    #[cfg(target_arch = "aarch64")]
-    ("blocked", neon::blocked),
-    #[cfg(target_arch = "aarch64")]
-    ("packed", neon::packed),
-    #[cfg(target_arch = "aarch64")]
-    ("packed_parallel", neon::packed_parallel),
-];
+fn stages<const N: usize>() -> &'static [(&'static str, Kernel<N>)] {
+    &[
+        ("naive", naive),
+        ("register", register),
+        ("reordered", reordered),
+        ("tiled", tiled),
+        ("parallel", parallel),
+        #[cfg(target_arch = "aarch64")]
+        ("neon", neon::neon),
+        #[cfg(target_arch = "aarch64")]
+        ("blocked", neon::blocked),
+        #[cfg(target_arch = "aarch64")]
+        ("packed", neon::packed),
+        #[cfg(target_arch = "aarch64")]
+        ("packed_parallel", neon::packed_parallel),
+    ]
+}
 
-fn input(mut state: u32) -> Vec<Row> {
+fn input<const N: usize>(mut state: u32) -> Vec<Row<N>> {
     (0..N)
         .map(|_| {
             std::array::from_fn(|_| {
@@ -126,8 +126,8 @@ fn input(mut state: u32) -> Vec<Row> {
 
 // All inputs are multiples of 1/8 and small enough for exact f32 sums.
 // Transpose B once so the independent reference uses contiguous dot products.
-fn reference(a: &[Row], b: &[Row]) -> Vec<Row> {
-    let columns: Vec<Row> = (0..N).map(|j| std::array::from_fn(|k| b[k][j])).collect();
+fn reference<const N: usize>(a: &[Row<N>], b: &[Row<N>]) -> Vec<Row<N>> {
+    let columns: Vec<Row<N>> = (0..N).map(|j| std::array::from_fn(|k| b[k][j])).collect();
     a.iter()
         .map(|row| std::array::from_fn(|j| row.iter().zip(&columns[j]).map(|(x, y)| x * y).sum()))
         .collect()
@@ -136,31 +136,82 @@ fn reference(a: &[Row], b: &[Row]) -> Vec<Row> {
 fn run() -> Result<(), String> {
     let mut args = env::args().skip(1);
     let stage = args.next().unwrap_or_else(|| "all".into());
-    let names = STAGES.iter().map(|s| s.0).collect::<Vec<_>>().join("|");
-    let usage = format!("Usage: matmul_on_cpu [all|{names}] [positive sample count]");
+    let names = stages::<1024>()
+        .iter()
+        .map(|s| s.0)
+        .collect::<Vec<_>>()
+        .join("|");
+    let usage = format!(
+        "Usage: matmul_on_cpu [all|{names}] [256|512|1024|2048|4096] [positive sample count]"
+    );
     if stage == "--help" || stage == "-h" {
         println!("{usage}");
         return Ok(());
     }
-    let samples: usize = args
+    let size = args
+        .next()
+        .unwrap_or_else(|| "1024".into())
+        .parse::<usize>()
+        .map_err(|_| usage.clone())?;
+    let samples = args
         .next()
         .unwrap_or_else(|| "3".into())
-        .parse()
+        .parse::<usize>()
         .map_err(|_| usage.clone())?;
     if samples == 0
         || args.next().is_some()
-        || (stage != "all" && !STAGES.iter().any(|s| s.0 == stage))
+        || (stage != "all" && !stages::<1024>().iter().any(|s| s.0 == stage))
     {
         return Err(usage);
     }
+    match size {
+        256 => benchmark::<256>(&stage, samples),
+        512 => benchmark::<512>(&stage, samples),
+        1024 => benchmark::<1024>(&stage, samples),
+        2048 => benchmark::<2048>(&stage, samples),
+        4096 => benchmark::<4096>(&stage, samples),
+        _ => Err(usage),
+    }
+}
+
+fn benchmark<const N: usize>(stage: &str, samples: usize) -> Result<(), String> {
+    const { assert!(N > 0 && N.is_multiple_of(TILE)) };
+    let mut selected = stages::<N>()
+        .iter()
+        .copied()
+        .filter(|&(name, _)| {
+            if stage != "all" && name != stage {
+                return false;
+            }
+            if N > 2048 && matches!(name, "naive" | "register" | "reordered" | "tiled") {
+                println!("Skipping {name} at {N}: scalar stages are capped at 2048.");
+                return false;
+            }
+            true
+        })
+        .peekable();
+    if selected.peek().is_none() {
+        return Ok(());
+    }
+    // Opt in when collecting a sweep so ordinary runs leave the results intact.
+    let mut csv = env::var_os("MATMUL_CSV")
+        .map(|path| -> std::io::Result<_> {
+            let mut file = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(path)?;
+            if file.metadata()?.len() == 0 {
+                writeln!(file, "stage,size,gflops,ms,samples")?;
+            }
+            Ok(file)
+        })
+        .transpose()
+        .map_err(|e| format!("Opening results CSV: {e}"))?;
     let (a, b) = (input(7), input(19));
     let expected = reference(&a, &b);
     let mut c = vec![[0.; N]; N];
     println!("{N} x {N} f32, median of {samples} timed samples after one warm-up");
-    for &(name, kernel) in STAGES {
-        if stage != "all" && name != stage {
-            continue;
-        }
+    for (name, kernel) in selected {
         let mut times = Vec::new();
         for sample in 0..=samples {
             c.fill([0.; N]);
@@ -176,11 +227,13 @@ fn run() -> Result<(), String> {
         }
         times.sort_unstable_by(f64::total_cmp);
         let median = (times[(samples - 1) / 2] + times[samples / 2]) / 2.;
-        println!(
-            "{name:12} {:9.3} ms {:9.2} GFLOP/s",
-            median * 1000.,
-            2. * (N as f64).powi(3) / median / 1e9
-        );
+        let ms = median * 1000.;
+        let gflops = 2. * (N as f64).powi(3) / median / 1e9;
+        println!("{name:12} {ms:9.3} ms {gflops:9.2} GFLOP/s");
+        if let Some(file) = &mut csv {
+            writeln!(file, "{name},{N},{gflops:.2},{ms:.6},{samples}")
+                .map_err(|e| format!("Writing results CSV: {e}"))?;
+        }
     }
     Ok(())
 }

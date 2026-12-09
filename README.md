@@ -6,19 +6,21 @@ This Rust benchmark multiplies two square row-major matrices of single-precision
 
 Measured on an Apple M3 Max with 10 performance cores and 4 efficiency cores. Rates count two floating-point operations per multiply-add. Each kernel runs once to warm up. The runner clears the output before timing and checks every element against a scalar dot product afterwards. The deterministic inputs are multiples of 1/8, so their products and sums are exactly representable for these sizes.
 
-| Stage | 1024 × 1024 (GFLOP/s) |
-| --- | ---: |
-| naive | 2.31 |
-| register | 2.37 |
-| reordered | 30.12 |
-| tiled | 37.30 |
-| parallel | 253.42 |
-| neon | 99.15 |
-| blocked | 95.17 |
-| packed | 109.85 |
-| packed_parallel | 652.49 |
+Median of three timed samples for each square matrix size. Sizes 256, 4096 were measured under machine load. Dashes mark the four scalar stages skipped at 4096.
 
-Run `cargo run --release -- all 3` to reproduce the table with three timed samples per stage. Replace `all` with a stage name to time one kernel. The single-threaded AArch64 NEON kernel works on four adjacent 4 × 4 tiles, reusing each scalar from A across 16 columns.
+| Stage (GFLOP/s) | 256 | 512 | 1024 | 2048 | 4096 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| naive | 2.94 | 2.83 | 1.81 | 1.35 | — |
+| register | 3.38 | 2.96 | 2.35 | 1.46 | — |
+| reordered | 38.27 | 28.86 | 28.33 | 28.30 | — |
+| tiled | 43.11 | 36.79 | 36.14 | 26.85 | — |
+| parallel | 32.43 | 129.24 | 212.43 | 145.53 | 150.33 |
+| neon | 94.55 | 104.34 | 86.88 | 18.37 | 11.46 |
+| blocked | 94.64 | 98.36 | 91.37 | 47.15 | 58.81 |
+| packed | 101.76 | 107.46 | 107.79 | 100.93 | 95.64 |
+| packed_parallel | 186.07 | 496.76 | 610.15 | 663.97 | 507.51 |
+
+Run `cargo run --release -- all <size> 3` for each size in the table. Replace `all` with a stage name to time one kernel. The single-threaded AArch64 NEON kernel works on four adjacent 4 × 4 tiles, reusing each scalar from A across 16 columns.
 
 The blocked stage reuses the NEON kernel across 256-deep K panels, 64-row A panels, and 256-column B panels. The 64 KiB A panel targets L1 data cache and the 256 KiB B panel targets L2. At 1024 the extra traversals cost more than they save.
 
