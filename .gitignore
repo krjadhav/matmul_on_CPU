@@ -1,4 +1,5 @@
 /target/
+/.local/README.md
 /.local/
 /.agents/
 /.claude/
