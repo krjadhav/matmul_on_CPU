@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" font-family="Helvetica,Arial,sans-serif"><title>Time per multiplication  /  1,024 × 1,024  /  log scale</title><rect width="100%" height="100%" rx="14" fill="#f6f9fc"/>
+<text x="30" y="36" font-size="22" font-weight="700" text-anchor="start" fill="#172c46">Time per multiplication  /  1,024 × 1,024  /  log scale</text>
+<rect x="210" y="78" width="1" height="340" rx="3" fill="#cbd4dd"/>
+<text x="210" y="68" font-size="15" font-weight="500" text-anchor="middle" fill="#172c46">0.1 ms</text>
+<rect x="347" y="78" width="1" height="340" rx="3" fill="#cbd4dd"/>
+<text x="347" y="68" font-size="15" font-weight="500" text-anchor="middle" fill="#172c46">1 ms</text>
+<rect x="484" y="78" width="1" height="340" rx="3" fill="#cbd4dd"/>
+<text x="484" y="68" font-size="15" font-weight="500" text-anchor="middle" fill="#172c46">10 ms</text>
+<rect x="621" y="78" width="1" height="340" rx="3" fill="#cbd4dd"/>
+<text x="621" y="68" font-size="15" font-weight="500" text-anchor="middle" fill="#172c46">100 ms</text>
+<rect x="758" y="78" width="1" height="340" rx="3" fill="#cbd4dd"/>
+<text x="758" y="68" font-size="15" font-weight="500" text-anchor="middle" fill="#172c46">1,000 ms</text>
+<text x="30" y="103" font-size="18" font-weight="500" text-anchor="start" fill="#172c46">naive</text>
+<rect x="210" y="87" width="550.6182248100748" height="20" rx="3" fill="#08796f"/>
+<text x="770.6182248100748" y="103" font-size="17" font-weight="500" text-anchor="start" fill="#172c46">1,044.988</text>
+<text x="30" y="136" font-size="18" font-weight="500" text-anchor="start" fill="#172c46">register</text>
+<rect x="210" y="120" width="548.2382693129699" height="20" rx="3" fill="#08796f"/>
+<text x="768.2382693129699" y="136" font-size="17" font-weight="500" text-anchor="start" fill="#172c46">1,004.013</text>
+<text x="30" y="169" font-size="18" font-weight="500" text-anchor="start" fill="#172c46">reordered</text>
+<rect x="210" y="153" width="394.8385991431626" height="20" rx="3" fill="#08796f"/>
+<text x="614.8385991431626" y="169" font-size="17" font-weight="500" text-anchor="start" fill="#172c46">76.214</text>
+<text x="30" y="202" font-size="18" font-weight="500" text-anchor="start" fill="#172c46">tiled</text>
+<rect x="210" y="186" width="379.7111342019291" height="20" rx="3" fill="#08796f"/>
+<text x="599.7111342019291" y="202" font-size="17" font-weight="500" text-anchor="start" fill="#172c46">59.104</text>
+<text x="30" y="235" font-size="18" font-weight="500" text-anchor="start" fill="#172c46">neon</text>
+<rect x="210" y="219" width="331.40125772092176" height="20" rx="3" fill="#08796f"/>
+<text x="551.4012577209218" y="235" font-size="17" font-weight="500" text-anchor="start" fill="#172c46">26.241</text>
+<text x="30" y="268" font-size="18" font-weight="500" text-anchor="start" fill="#172c46">blocked</text>
+<rect x="210" y="252" width="326.5471479440126" height="20" rx="3" fill="#08796f"/>
+<text x="546.5471479440125" y="268" font-size="17" font-weight="500" text-anchor="start" fill="#172c46">24.186</text>
+<text x="30" y="301" font-size="18" font-weight="500" text-anchor="start" fill="#172c46">packed</text>
+<rect x="210" y="285" width="315.7005679265071" height="20" rx="3" fill="#08796f"/>
+<text x="535.7005679265071" y="301" font-size="17" font-weight="500" text-anchor="start" fill="#172c46">20.155</text>
+<text x="30" y="342" font-size="18" font-weight="500" text-anchor="start" fill="#172c46">parallel</text>
+<rect x="210" y="326" width="284.0856047624408" height="20" rx="3" fill="#3658bb"/>
+<text x="504.0856047624408" y="342" font-size="17" font-weight="500" text-anchor="start" fill="#172c46">11.847</text>
+<text x="30" y="375" font-size="18" font-weight="500" text-anchor="start" fill="#172c46">packed_parallel</text>
+<rect x="210" y="359" width="207.53093067526873" height="20" rx="3" fill="#3658bb"/>
+<text x="427.53093067526873" y="375" font-size="17" font-weight="500" text-anchor="start" fill="#172c46">3.272</text>
+<text x="30" y="416" font-size="18" font-weight="500" text-anchor="start" fill="#172c46">accelerate</text>
+<rect x="210" y="400" width="117.91421454953901" height="20" rx="3" fill="#b4491d"/>
+<text x="337.914214549539" y="416" font-size="17" font-weight="500" text-anchor="start" fill="#172c46">0.726</text>
+</svg>

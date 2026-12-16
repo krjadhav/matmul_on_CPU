@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="285" viewBox="0 0 900 285" font-family="Helvetica,Arial,sans-serif"><title>One step of the inner loop  /  down the column</title><rect width="100%" height="100%" rx="14" fill="#f6f9fc"/>
+<text x="30" y="36" font-size="22" font-weight="700" text-anchor="start" fill="#172c46">One step of the inner loop  /  down the column</text>
+<text x="97" y="85" font-size="18" font-weight="500" text-anchor="middle" fill="#b4491d">B[0, 0]</text>
+<rect x="162" y="61" width="30" height="30" rx="3" fill="#b4491d"/>
+<rect x="194" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="226" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="258" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="290" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="322" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="354" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="386" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="418" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="450" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="482" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="514" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="546" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="578" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="610" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="642" y="61" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<text x="775" y="85" font-size="18" font-weight="500" text-anchor="middle" fill="#172c46">+0 bytes</text>
+<text x="97" y="123" font-size="18" font-weight="500" text-anchor="middle" fill="#b4491d">B[1, 0]</text>
+<rect x="162" y="99" width="30" height="30" rx="3" fill="#b4491d"/>
+<rect x="194" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="226" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="258" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="290" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="322" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="354" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="386" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="418" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="450" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="482" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="514" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="546" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="578" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="610" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="642" y="99" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<text x="775" y="123" font-size="18" font-weight="500" text-anchor="middle" fill="#172c46">+4,096 bytes</text>
+<text x="97" y="161" font-size="18" font-weight="500" text-anchor="middle" fill="#b4491d">B[2, 0]</text>
+<rect x="162" y="137" width="30" height="30" rx="3" fill="#b4491d"/>
+<rect x="194" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="226" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="258" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="290" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="322" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="354" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="386" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="418" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="450" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="482" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="514" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="546" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="578" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="610" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="642" y="137" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<text x="775" y="161" font-size="18" font-weight="500" text-anchor="middle" fill="#172c46">+8,192 bytes</text>
+<text x="97" y="199" font-size="18" font-weight="500" text-anchor="middle" fill="#b4491d">B[3, 0]</text>
+<rect x="162" y="175" width="30" height="30" rx="3" fill="#b4491d"/>
+<rect x="194" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="226" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="258" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="290" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="322" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="354" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="386" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="418" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="450" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="482" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="514" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="546" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="578" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="610" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="642" y="175" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<text x="775" y="199" font-size="18" font-weight="500" text-anchor="middle" fill="#172c46">+12,288 bytes</text>
+<text x="97" y="237" font-size="18" font-weight="500" text-anchor="middle" fill="#b4491d">B[4, 0]</text>
+<rect x="162" y="213" width="30" height="30" rx="3" fill="#b4491d"/>
+<rect x="194" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="226" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="258" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="290" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="322" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="354" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="386" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="418" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="450" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="482" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="514" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="546" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="578" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="610" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<rect x="642" y="213" width="30" height="30" rx="3" fill="#dfe7ef"/>
+<text x="775" y="237" font-size="18" font-weight="500" text-anchor="middle" fill="#172c46">+16,384 bytes</text>
+<text x="450" y="267" font-size="18" font-weight="500" text-anchor="middle" fill="#172c46">First 16 floats shown per row   ·   1,024 floats per row</text>
+</svg>
